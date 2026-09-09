@@ -97,7 +97,7 @@ button{ font-family: inherit; background:none; border:none; color:inherit; curso
   position: fixed; top:0; left:0;
   width: 26px; height: 26px;
   pointer-events: none;
-  z-index: 9999;
+  z-index: 10010;
   will-change: left, top, width, height;
 }
 .cursor-corner{
@@ -364,6 +364,7 @@ button{ font-family: inherit; background:none; border:none; color:inherit; curso
   font-variant-numeric: tabular-nums;
   z-index:2;
 }
+.hero-coords-hits{ margin-top: .3rem; color: var(--accent); letter-spacing: .04em; }
 
 /* ================= MARQUEE ================= */
 .marquee-section{
@@ -562,6 +563,76 @@ button{ font-family: inherit; background:none; border:none; color:inherit; curso
 }
 .cap-card h3{ font-family: var(--ff-display); font-size: 1.3rem; font-weight: 500; margin-bottom: .8rem; }
 .cap-card p{ color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.cap-card{ cursor: pointer; }
+.cap-card:focus-visible{ outline: 1px solid var(--accent); outline-offset: 4px; }
+
+/* ================= CAPABILITY MODAL ================= */
+.cap-modal{
+  position: fixed; inset: 0;
+  z-index: 10001;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+}
+.cap-modal[hidden]{ display: none; }
+.cap-modal-backdrop{
+  position: absolute; inset: 0;
+  background: rgba(5,5,7,.8);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity .3s var(--ease);
+}
+.cap-modal-panel{
+  position: relative;
+  width: min(720px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--bg-alt);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  opacity: 0;
+  transform: translateY(24px) scale(.98);
+  transition: opacity .35s var(--ease), transform .35s var(--ease);
+}
+.cap-modal.open .cap-modal-backdrop{ opacity: 1; }
+.cap-modal.open .cap-modal-panel{ opacity: 1; transform: translateY(0) scale(1); }
+.cap-modal-close{
+  position: absolute; top: 1.2rem; right: 1.2rem;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(5,5,7,.5);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--text);
+  z-index: 1;
+}
+.cap-modal-close svg{ width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
+.cap-modal-close:hover{ border-color: var(--accent); color: var(--accent); }
+.cap-modal-visual{
+  width: 100%; height: 260px;
+  background-size: cover; background-position: center;
+  border-radius: 20px 20px 0 0;
+}
+.cap-modal-body{ padding: 2rem 2.2rem 2.4rem; }
+.cap-modal-index{
+  font-family: var(--ff-display);
+  color: var(--muted-dim);
+  font-size: .85rem;
+}
+.cap-modal-body h3{ font-family: var(--ff-display); font-size: 1.6rem; font-weight: 500; margin: .6rem 0 1rem; }
+.cap-modal-body p{ color: var(--muted); font-size: .98rem; line-height: 1.7; }
+.cap-modal-specs{
+  margin-top: 1.4rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+  color: var(--accent) !important;
+  font-size: .8rem !important;
+  letter-spacing: .02em;
+}
+@media (max-width: 600px){
+  .cap-modal{ padding: 0; align-items: flex-end; }
+  .cap-modal-panel{ width: 100%; max-height: 92vh; border-radius: 20px 20px 0 0; }
+  .cap-modal-visual{ height: 180px; }
+  .cap-modal-body{ padding: 1.6rem 1.4rem 2rem; }
+}
 
 /* ================= TECH SHOWCASE ================= */
 .tech-showcase{

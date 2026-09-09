@@ -101,6 +101,19 @@
           ease: 'power3.out'
         });
       });
+      // Los botones "magnetic" se desplazan con transform mientras el mouse
+      // está encima; sin esto el cursor queda calzado con la posición vieja
+      // (antes de moverse) y se ve desalineado o mal agrandado.
+      el.addEventListener('mousemove', () => {
+        const r = el.getBoundingClientRect();
+        const pad = 10;
+        gsap.set(cursor, {
+          left: r.left - pad,
+          top: r.top - pad,
+          width: r.width + pad*2,
+          height: r.height + pad*2
+        });
+      });
       el.addEventListener('mouseleave', () => {
         locked = false;
         pos.x = mouse.x; pos.y = mouse.y;
@@ -235,20 +248,51 @@
   const canvas = document.getElementById('heroCanvas');
   const ctx = canvas.getContext('2d');
   let particles = [];
+  let bursts = [];
+  const pointer = { x: -9999, y: -9999, active: false };
+  const HOVER_RADIUS = 22; // px CSS — qué tan cerca hay que apuntar para "trabar" un punto
+  const HIT_RADIUS = 26;   // px CSS — qué tan cerca hay que clickear para que cuente el disparo
+
   function resizeCanvas(){
     canvas.width = canvas.offsetWidth * devicePixelRatio;
     canvas.height = canvas.offsetHeight * devicePixelRatio;
   }
-  function initParticles(){
-    const count = isCoarse ? 40 : 90;
-    particles = Array.from({length: count}, () => ({
+  function makeParticle(spawning){
+    return {
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       r: Math.random() * 2.2 + 0.8,
       vx: (Math.random()-0.5) * 0.25 * devicePixelRatio,
       vy: (Math.random()-0.5) * 0.25 * devicePixelRatio,
-      hue: Math.random() > 0.5 ? '0,240,255' : '124,92,255'
-    }));
+      hue: Math.random() > 0.5 ? '0,240,255' : '124,92,255',
+      spawn: spawning ? 0 : 1
+    };
+  }
+  function initParticles(){
+    const count = isCoarse ? 40 : 90;
+    particles = Array.from({length: count}, () => makeParticle(false));
+  }
+  const DUST_HUES = ['0,240,255', '124,92,255', '255,255,255'];
+  function spawnBurst(x, y, hue){
+    // Destello + onda de choque en el punto de impacto
+    bursts.push({ type:'flash', x, y, r: 2, maxR: 22 * devicePixelRatio, life: 1, decay: 0.09, hue: '255,255,255' });
+    bursts.push({ type:'ring', x, y, r: 2, maxR: 46 * devicePixelRatio, life: 1, decay: 0.045, hue });
+
+    const count = 26 + Math.floor(Math.random() * 10);
+    for (let i = 0; i < count; i++){
+      const angle = Math.random() * Math.PI * 2;
+      const speed = (1.4 + Math.random() * 3.4) * devicePixelRatio;
+      bursts.push({
+        type:'dust',
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        r: (Math.random() * 2.2 + 1) * devicePixelRatio,
+        life: 1,
+        decay: 0.008 + Math.random() * 0.012,
+        hue: DUST_HUES[Math.floor(Math.random() * DUST_HUES.length)]
+      });
+    }
   }
   function drawParticles(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -256,10 +300,24 @@
       p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
       if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+      if (p.spawn < 1) p.spawn = Math.min(1, p.spawn + 0.025);
+
+      const dx = p.x - pointer.x * devicePixelRatio;
+      const dy = p.y - pointer.y * devicePixelRatio;
+      const hovered = pointer.active && Math.sqrt(dx*dx + dy*dy) < HOVER_RADIUS * devicePixelRatio;
+      p._hovered = hovered;
+
+      const baseR = p.r * p.spawn;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * devicePixelRatio, 0, Math.PI*2);
-      ctx.fillStyle = `rgba(${p.hue},0.9)`;
+      ctx.arc(p.x, p.y, (hovered ? baseR * 1.5 : baseR) * devicePixelRatio, 0, Math.PI*2);
+      if (hovered){
+        ctx.shadowColor = `rgba(${p.hue},0.9)`;
+        ctx.shadowBlur = 6 * devicePixelRatio;
+      }
+      ctx.fillStyle = `rgba(${p.hue},${(hovered ? 1 : 0.9) * p.spawn})`;
       ctx.fill();
+      ctx.shadowBlur = 0;
     });
     for (let i=0; i<particles.length; i++){
       for (let j=i+1; j<particles.length; j++){
@@ -277,13 +335,79 @@
         }
       }
     }
+
+    // Destello + onda de choque + polvo de hadas al dispararle a un punto
+    for (let i = bursts.length - 1; i >= 0; i--){
+      const b = bursts[i];
+      b.life -= b.decay;
+      if (b.life <= 0){ bursts.splice(i, 1); continue; }
+
+      if (b.type === 'dust'){
+        b.x += b.vx; b.y += b.vy;
+        b.vx *= 0.96; b.vy *= 0.96;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI*2);
+        ctx.shadowColor = `rgba(${b.hue},${b.life})`;
+        ctx.shadowBlur = 8 * devicePixelRatio;
+        ctx.fillStyle = `rgba(${b.hue},${b.life})`;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else if (b.type === 'flash'){
+        const t = 1 - b.life;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.maxR * t, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(${b.hue},${b.life * 0.9})`;
+        ctx.fill();
+      } else if (b.type === 'ring'){
+        const t = 1 - b.life;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.maxR * t, 0, Math.PI*2);
+        ctx.strokeStyle = `rgba(${b.hue},${b.life * 0.8})`;
+        ctx.lineWidth = 2 * devicePixelRatio;
+        ctx.stroke();
+      }
+    }
+
     requestAnimationFrame(drawParticles);
+  }
+  function updatePointerFromEvent(e){
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+    pointer.active = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
   }
   if (!isReducedMotion){
     resizeCanvas();
     initParticles();
     drawParticles();
     window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+
+    if (!isCoarse){
+      let hits = 0;
+      const hitCounter = document.getElementById('hitCounter');
+      window.addEventListener('mousemove', updatePointerFromEvent);
+      window.addEventListener('click', (e) => {
+        if (!e.target.closest('.hero')) return;
+        if (e.target.closest('a, button, [role="button"]')) return;
+        updatePointerFromEvent(e);
+        if (!pointer.active) return;
+        let nearest = null, nearestDist = Infinity;
+        particles.forEach(p => {
+          const dx = p.x - pointer.x * devicePixelRatio;
+          const dy = p.y - pointer.y * devicePixelRatio;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < HIT_RADIUS * devicePixelRatio && dist < nearestDist){ nearest = p; nearestDist = dist; }
+        });
+        if (nearest){
+          spawnBurst(nearest.x, nearest.y, nearest.hue);
+          const idx = particles.indexOf(nearest);
+          if (idx !== -1) particles.splice(idx, 1);
+          setTimeout(() => { particles.push(makeParticle(true)); }, 900 + Math.random() * 1400);
+          hits++;
+          if (hitCounter) hitCounter.textContent = 'IMPACTOS: ' + hits;
+        }
+      });
+    }
   }
 
   /* ---------------------------------------------
@@ -346,22 +470,25 @@
       const target = parseFloat(el.getAttribute('data-count'));
       const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
       const obj = { v: 0 };
+      function play(){
+        gsap.killTweensOf(obj);
+        obj.v = 0;
+        gsap.to(obj, {
+          v: target,
+          duration: 1.8,
+          ease: 'power2.out',
+          onUpdate: () => {
+            el.textContent = decimals
+              ? obj.v.toFixed(decimals)
+              : Math.floor(obj.v);
+          }
+        });
+      }
       ScrollTrigger.create({
         trigger: el,
         start: 'top 85%',
-        once: true,
-        onEnter: () => {
-          gsap.to(obj, {
-            v: target,
-            duration: 1.8,
-            ease: 'power2.out',
-            onUpdate: () => {
-              el.textContent = decimals
-                ? obj.v.toFixed(decimals)
-                : Math.floor(obj.v);
-            }
-          });
-        }
+        onEnter: play,
+        onEnterBack: play
       });
     });
   }
@@ -435,6 +562,54 @@
         pin: true,
         invalidateOnRefresh: true
       }
+    });
+  }
+
+  /* ---------------------------------------------
+     11b. CAPABILITY MODAL
+  --------------------------------------------- */
+  function initCapModal(){
+    const modal = document.getElementById('capModal');
+    if (!modal) return;
+    const visual = document.getElementById('capModalVisual');
+    const indexEl = document.getElementById('capModalIndex');
+    const titleEl = document.getElementById('capModalTitle');
+    const textEl = document.getElementById('capModalText');
+    const specsEl = document.getElementById('capModalSpecs');
+    let lastFocused = null;
+
+    function openModal(card){
+      lastFocused = document.activeElement;
+      const visualClass = [...card.querySelector('.cap-visual').classList].find(c => c !== 'cap-visual');
+      visual.className = 'cap-modal-visual' + (visualClass ? ' ' + visualClass : '');
+      indexEl.textContent = card.querySelector('.cap-index').textContent;
+      titleEl.textContent = card.querySelector('h3').textContent;
+      const detail = card.querySelector('.cap-detail');
+      textEl.textContent = detail ? detail.textContent : card.querySelector('p').textContent;
+      const specs = card.querySelector('.cap-specs');
+      specsEl.textContent = specs ? specs.textContent : '';
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => modal.classList.add('open'));
+      modal.querySelector('.cap-modal-close').focus();
+    }
+
+    function closeModal(){
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+      setTimeout(() => { modal.hidden = true; }, isReducedMotion ? 0 : 350);
+      if (lastFocused) lastFocused.focus();
+    }
+
+    document.querySelectorAll('.cap-card').forEach(card => {
+      card.addEventListener('click', () => openModal(card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(card); }
+      });
+    });
+    modal.querySelectorAll('[data-modal-close]').forEach(el => el.addEventListener('click', closeModal));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
     });
   }
 
@@ -521,6 +696,7 @@
     initStats();
     initImpact();
     initCapabilities();
+    initCapModal();
     initTilt();
     initTechShowcase();
     initProcessLine();
