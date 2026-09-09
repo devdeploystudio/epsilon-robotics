@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPSILON ROBOTICS · Ingeniería de Sistemas Autónomos</title>
+<meta name="description" content="Epsilon Robotics diseña e integra sistemas robóticos autónomos, visión artificial e IA predictiva para la industria del futuro.">
+<meta name="theme-color" content="#050507">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 fill=%22%2300f0ff%22>◆</text></svg>">
+
+<!-- TODO: confirmar/actualizar la URL real al deployar -->
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Epsilon Robotics">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://devdeploystudio.github.io/epsilon-robotics/">
+<meta property="og:title" content="EPSILON ROBOTICS · Ingeniería de Sistemas Autónomos">
+<meta property="og:description" content="Epsilon Robotics diseña e integra sistemas robóticos autónomos, visión artificial e IA predictiva para la industria del futuro.">
+<meta property="og:image" content="https://devdeploystudio.github.io/epsilon-robotics/assets/img/social-preview.jpg">
+
+<!-- Social cards -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="EPSILON ROBOTICS · Ingeniería de Sistemas Autónomos">
+<meta name="twitter:description" content="Epsilon Robotics diseña e integra sistemas robóticos autónomos, visión artificial e IA predictiva para la industria del futuro.">
+<meta name="twitter:image" content="https://devdeploystudio.github.io/epsilon-robotics/assets/img/social-preview.jpg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
+
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============ LOADER ============ -->
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo">ER</div>
+    <div class="loader-bar"><span id="loaderProgress"></span></div>
+    <div class="loader-pct" id="loaderPct">0%</div>
+  </div>
+</div>
+
+<!-- ============ CUSTOM CURSOR (target-lock reticle) ============ -->
+<div class="cursor" id="cursor">
+  <span class="cursor-corner tl"></span>
+  <span class="cursor-corner tr"></span>
+  <span class="cursor-corner bl"></span>
+  <span class="cursor-corner br"></span>
+  <span class="cursor-dot"></span>
+  <span class="cursor-label" id="cursorLabel"></span>
+</div>
+
+<!-- ============ DYNAMIC BACKGROUND LAYER ============ -->
+<div class="bg-layer" id="bgLayer"></div>
+<div class="bg-glow" id="bgGlow"></div>
+
+<!-- ============ NOISE / GRID OVERLAY ============ -->
+<div class="grid-overlay"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="nav-logo" data-hover>
+      <span class="logo-mark">◆</span>EPSILON
+    </a>
+    <nav class="nav-links">
+      <a href="#capacidades" data-hover><span>01</span>Capacidades</a>
+      <a href="#tecnologia" data-hover><span>02</span>Tecnología</a>
+      <a href="#proceso" data-hover><span>03</span>Proceso</a>
+      <a href="#contacto" data-hover><span>04</span>Contacto</a>
+    </nav>
+    <a href="#contacto" class="nav-cta magnetic" data-hover data-cursor="IR"><span>Hablemos</span></a>
+    <button class="nav-burger" id="navBurger" aria-label="Menú">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ MOBILE MENU ============ -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#capacidades">Capacidades</a>
+  <a href="#tecnologia">Tecnología</a>
+  <a href="#proceso">Proceso</a>
+  <a href="#contacto">Contacto</a>
+</div>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <canvas id="heroCanvas"></canvas>
+      <div class="hero-gradient"></div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow reveal-up">Ingeniería de sistemas autónomos desde 2016</p>
+      <h1 class="hero-title">
+        <span class="line"><span class="word">EL</span> <span class="word">FUTURO</span></span>
+        <span class="line"><span class="word">SE</span> <span class="word word-accent">PROGRAMA</span></span>
+        <span class="line"><span class="word">HOY</span></span>
+      </h1>
+      <p class="hero-desc reveal-up">Diseñamos, construimos e integramos robótica colaborativa, visión artificial e inteligencia predictiva para las líneas de producción más exigentes del planeta.</p>
+      <div class="hero-actions reveal-up">
+        <a href="#capacidades" class="btn btn-primary magnetic" data-hover data-cursor="IR"><span>Explorar sistemas</span></a>
+        <a href="#contacto" class="btn btn-ghost magnetic" data-hover data-cursor="AGENDAR"><span>Agendar demo</span></a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-line"><i></i></div>
+    </div>
+    <div class="hero-coords">
+      <span id="coordX">X: 00.00</span>
+      <span id="coordY">Y: 00.00</span>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <section class="marquee-section">
+    <div class="marquee" id="marquee">
+      <div class="marquee-track">
+        <span>ROBÓTICA COLABORATIVA</span><span class="dot">◆</span>
+        <span>VISIÓN ARTIFICIAL</span><span class="dot">◆</span>
+        <span>IA PREDICTIVA</span><span class="dot">◆</span>
+        <span>AUTOMATIZACIÓN INDUSTRIAL</span><span class="dot">◆</span>
+        <span>INTEGRACIÓN DE SISTEMAS</span><span class="dot">◆</span>
+        <span>ROBÓTICA COLABORATIVA</span><span class="dot">◆</span>
+        <span>VISIÓN ARTIFICIAL</span><span class="dot">◆</span>
+        <span>IA PREDICTIVA</span><span class="dot">◆</span>
+        <span>AUTOMATIZACIÓN INDUSTRIAL</span><span class="dot">◆</span>
+        <span>INTEGRACIÓN DE SISTEMAS</span><span class="dot">◆</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MANIFESTO (pinned reveal) ============ -->
+  <section class="manifesto" id="manifesto">
+    <div class="manifesto-inner">
+      <p class="manifesto-text" id="manifestoText">
+        Creemos que la automatización no reemplaza personas: libera su potencial. Cada sistema que integramos combina precisión mecánica, percepción artificial y datos en tiempo real para que las fábricas piensen, se adapten y mejoren solas, turno tras turno, sin pausa.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number" data-count="150">0</div>
+        <div class="stat-suffix">+</div>
+        <p class="stat-label">Instalaciones activas</p>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-count="42">0</div>
+        <div class="stat-suffix"></div>
+        <p class="stat-label">Países con operación</p>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-count="99.98" data-decimals="2">0</div>
+        <div class="stat-suffix">%</div>
+        <p class="stat-label">Uptime garantizado</p>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">24/7</div>
+        <div class="stat-suffix"></div>
+        <p class="stat-label">Soporte y monitoreo</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IMPACTO (pinned, contraste claro) ============ -->
+  <section class="impact" id="impacto">
+    <div class="impact-inner">
+      <p class="impact-tag">// Impacto medible</p>
+      <h2 class="impact-headline">
+        <span class="impact-line">Menos tiempo de inactividad.</span>
+        <span class="impact-line">Más producción real.</span>
+      </h2>
+      <svg class="impact-blueprint" viewBox="0 0 640 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="170" r="12" class="bp-path"/>
+        <path d="M60 170 L60 110" class="bp-path"/>
+        <circle cx="60" cy="110" r="8" class="bp-path"/>
+        <path d="M60 110 L210 78" class="bp-path"/>
+        <circle cx="210" cy="78" r="8" class="bp-path"/>
+        <path d="M210 78 L330 130" class="bp-path"/>
+        <circle cx="330" cy="130" r="7" class="bp-path"/>
+        <path d="M330 130 L410 95" class="bp-path"/>
+        <circle cx="410" cy="95" r="5" class="bp-path"/>
+        <path d="M20 190 L520 190" class="bp-path bp-dashed"/>
+        <circle cx="565" cy="55" r="28" class="bp-path"/>
+        <path d="M565 27 L565 83 M537 55 L593 55" class="bp-path"/>
+      </svg>
+      <div class="impact-stats">
+        <div class="impact-stat">
+          <span class="impact-num" data-count="85">0</span><span class="impact-suffix">%</span>
+          <p>Menos tiempo de inactividad no planificada</p>
+        </div>
+        <div class="impact-stat">
+          <span class="impact-num" data-count="40">0</span><span class="impact-suffix">%</span>
+          <p>Aumento promedio de throughput</p>
+        </div>
+        <div class="impact-stat">
+          <span class="impact-num" data-count="3.2" data-decimals="1">0</span><span class="impact-suffix">x</span>
+          <p>Retorno de inversión en el primer año</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CAPACIDADES (horizontal pinned scroll) ============ -->
+  <section class="capabilities" id="capacidades">
+    <div class="capabilities-head">
+      <p class="section-tag reveal-up">// 01 Capacidades</p>
+      <h2 class="section-title reveal-up">Sistemas que operan en el límite de lo posible</h2>
+    </div>
+    <div class="capabilities-track" id="capTrack">
+      <div class="cap-card" data-tilt data-hover data-cursor="VER">
+        <span class="cap-index">01</span>
+        <div class="cap-visual cap-visual-1"></div>
+        <h3>Robótica Colaborativa</h3>
+        <p>Brazos cobot de precisión submilimétrica que trabajan codo a codo con operadores humanos, sin jaulas ni fricción.</p>
+      </div>
+      <div class="cap-card" data-tilt data-hover data-cursor="VER">
+        <span class="cap-index">02</span>
+        <div class="cap-visual cap-visual-2"></div>
+        <h3>Visión Artificial</h3>
+        <p>Inspección óptica a 4.000 fps con redes neuronales entrenadas para detectar defectos invisibles al ojo humano.</p>
+      </div>
+      <div class="cap-card" data-tilt data-hover data-cursor="VER">
+        <span class="cap-index">03</span>
+        <div class="cap-visual cap-visual-3"></div>
+        <h3>IA Predictiva</h3>
+        <p>Modelos que anticipan fallas mecánicas hasta 30 días antes del evento, reduciendo el downtime a casi cero.</p>
+      </div>
+      <div class="cap-card" data-tilt data-hover data-cursor="VER">
+        <span class="cap-index">04</span>
+        <div class="cap-visual cap-visual-4"></div>
+        <h3>Automatización de Línea</h3>
+        <p>Rediseño integral de líneas productivas con orquestación centralizada y trazabilidad total del proceso.</p>
+      </div>
+      <div class="cap-card" data-tilt data-hover data-cursor="VER">
+        <span class="cap-index">05</span>
+        <div class="cap-visual cap-visual-5"></div>
+        <h3>Integración de Sistemas</h3>
+        <p>Un solo panel de control para maquinaria heterogénea, ERP, MES y sensores IoT distribuidos en planta.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TECNOLOGIA (sticky feature showcase) ============ -->
+  <section class="tech-showcase" id="tecnologia">
+    <div class="tech-visual-col">
+      <div class="tech-visual" id="techVisual">
+        <div class="tech-orb">
+          <div class="orb-ring r1"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div>
+          <div class="orb-core"></div>
+        </div>
+        <div class="tech-step-indicator">
+          <span data-step="0" class="active"></span>
+          <span data-step="1"></span>
+          <span data-step="2"></span>
+          <span data-step="3"></span>
+        </div>
+      </div>
+    </div>
+    <div class="tech-steps-col">
+      <p class="section-tag reveal-up">// 02 Tecnología</p>
+      <div class="tech-step" data-step-content="0">
+        <span class="tech-step-num">00</span>
+        <h3>Percepción en tiempo real</h3>
+        <p>Sensores LiDAR, cámaras multiespectrales y microfonía industrial alimentan un modelo unificado del entorno de planta, actualizado 200 veces por segundo.</p>
+      </div>
+      <div class="tech-step" data-step-content="1">
+        <span class="tech-step-num">01</span>
+        <h3>Motor de decisión</h3>
+        <p>Un núcleo de inferencia en el borde (edge computing) procesa la señal sin depender de la nube, con latencias inferiores a 4 milisegundos.</p>
+      </div>
+      <div class="tech-step" data-step-content="2">
+        <span class="tech-step-num">02</span>
+        <h3>Actuación de precisión</h3>
+        <p>Controladores servo de alta frecuencia traducen cada decisión en movimiento físico con repetibilidad de ±0.02 mm.</p>
+      </div>
+      <div class="tech-step" data-step-content="3">
+        <span class="tech-step-num">03</span>
+        <h3>Aprendizaje continuo</h3>
+        <p>Cada ciclo productivo retroalimenta el modelo. El sistema no solo ejecuta: mejora su propio desempeño con cada turno.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROCESO (timeline) ============ -->
+  <section class="process" id="proceso">
+    <p class="section-tag reveal-up center">// 03 Proceso</p>
+    <h2 class="section-title center reveal-up">De la idea a la línea de producción</h2>
+    <div class="process-timeline">
+      <svg class="process-line" viewBox="0 0 4 1000" preserveAspectRatio="none">
+        <line x1="2" y1="0" x2="2" y2="1000" class="line-bg"/>
+        <line x1="2" y1="0" x2="2" y2="1000" class="line-fg" id="processLine"/>
+      </svg>
+      <div class="process-item" data-tilt>
+        <div class="process-marker"></div>
+        <span class="process-num">Fase 01</span>
+        <h3>Diagnóstico</h3>
+        <p>Auditoría completa de planta: cuellos de botella, riesgos y oportunidades de automatización cuantificadas en ROI.</p>
+      </div>
+      <div class="process-item" data-tilt>
+        <div class="process-marker"></div>
+        <span class="process-num">Fase 02</span>
+        <h3>Diseño</h3>
+        <p>Simulación digital twin del sistema completo antes de tocar un solo tornillo en planta real.</p>
+      </div>
+      <div class="process-item" data-tilt>
+        <div class="process-marker"></div>
+        <span class="process-num">Fase 03</span>
+        <h3>Implementación</h3>
+        <p>Instalación por células, sin detener la producción existente. Puesta en marcha validada con SLA firmado.</p>
+      </div>
+      <div class="process-item" data-tilt>
+        <div class="process-marker"></div>
+        <span class="process-num">Fase 04</span>
+        <h3>Soporte</h3>
+        <p>Monitoreo remoto 24/7 y mantenimiento predictivo con equipo dedicado por cuenta.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="cta" id="contacto">
+    <div class="cta-inner">
+      <p class="section-tag reveal-up center">// 04 Contacto</p>
+      <h2 class="cta-title reveal-up">¿Listo para el<br><span class="text-outline">próximo salto</span>?</h2>
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=contacto@epsilon-robotics.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg magnetic" data-hover data-cursor="ESCRIBIR">
+        <span>contacto@epsilon-robotics.com</span>
+      </a>
+      <div class="cta-meta reveal-up">
+        <div>
+          <h4>Sede central</h4>
+          <p>Av. de la Innovación 4200<br>Buenos Aires, Argentina</p>
+        </div>
+        <div>
+          <h4>Operaciones</h4>
+          <p><a href="https://wa.me/541140000000?text=Hola!%20Quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20los%20sistemas%20de%20Epsilon%20Robotics." target="_blank" rel="noopener noreferrer" data-hover>+54 11 4000 0000</a><br>Lun–Vie, 24hs</p>
+        </div>
+        <div>
+          <h4>Redes</h4>
+          <p><a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" data-hover>LinkedIn</a><br><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" data-hover>Instagram</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="footer-marquee">
+    <div class="footer-marquee-track">
+      <span>EPSILON</span><span>EPSILON</span><span>EPSILON</span><span>EPSILON</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Epsilon Robotics. Marca ficticia de demostración.</span>
+    <span class="footer-credit">Sitio de prueba realizado por <a href="https://deploystudio.com.ar/" target="_blank" rel="noopener noreferrer"><img class="footer-deploy-logo" src="assets/img/deploy-logo.png" alt="Deploy" width="900" height="200" loading="lazy"></a></span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
