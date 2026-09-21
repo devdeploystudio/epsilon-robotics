@@ -72,7 +72,8 @@
         cursor.classList.remove('active');
         gsap.to(cursor, {
           width: IDLE_SIZE, height: IDLE_SIZE,
-          duration: 0.4, ease: 'power3.out'
+          duration: 0.4, ease: 'power3.out',
+          overwrite: true
         });
       }
     });
@@ -98,7 +99,8 @@
           width: r.width + pad*2,
           height: r.height + pad*2,
           duration: 0.45,
-          ease: 'power3.out'
+          ease: 'power3.out',
+          overwrite: true
         });
       });
       // Los botones "magnetic" se desplazan con transform mientras el mouse
@@ -120,7 +122,8 @@
         cursor.classList.remove('active');
         gsap.to(cursor, {
           width: IDLE_SIZE, height: IDLE_SIZE,
-          duration: 0.4, ease: 'power3.out'
+          duration: 0.4, ease: 'power3.out',
+          overwrite: true
         });
       });
     });
