@@ -855,3 +855,7 @@ body.error-body{ cursor: auto; }
     scroll-behavior: auto !important;
   }
 }
+
+/* celular: nada se sale hacia los costados y cada sección ocupa una pantalla */
+html{ overflow-x:clip; }
+@media (max-width:760px){ main > section:not(.marquee-section){ min-height:100svh; } }
